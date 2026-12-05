@@ -42,10 +42,9 @@ kubectl config use-context "kind-${CLUSTER_NAME}" >/dev/null
 echo "==> [2/4] Installing / updating ingress-nginx controller"
 kubectl apply -f "${INGRESS_NGINX_MANIFEST}"
 
-echo "    Waiting for ingress-nginx controller to be ready..."
-kubectl wait --namespace ingress-nginx \
-  --for=condition=ready pod \
-  --selector=app.kubernetes.io/component=controller \
+echo "    Waiting for ingress-nginx controller rollout..."
+kubectl rollout status deployment/ingress-nginx-controller \
+  --namespace ingress-nginx \
   --timeout=180s
 
 echo "==> [3/4] Building and loading Docker image '${FULL_IMAGE}' into kind"
