@@ -28,6 +28,9 @@ spec:
             - name: {{ $name }}
               value: {{ $value | quote }}
             {{- end }}
+          volumeMounts:
+            - name: cache
+              mountPath: /var/cache/app
           readinessProbe:
             httpGet:
               path: /healthz
@@ -37,9 +40,13 @@ spec:
             timeoutSeconds: 3
           securityContext:
             runAsNonRoot: true
+            runAsUser: 65532
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
           resources:
             {{- toYaml .Values.worker.resources | nindent 12 }}
+      volumes:
+        - name: cache
+          emptyDir: {}
